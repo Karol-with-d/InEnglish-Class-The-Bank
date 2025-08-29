@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banking Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+        
+        .quiz-container {
+            display: none;
+        }
+        
+        .quiz-container.active {
+            display: block;
+        }
+        
+        .question {
+            font-size: 1.3em;
+            margin-bottom: 30px;
+            color: #444;
+            line-height: 1.4;
+        }
+        
+        .options {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .option {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1em;
+        }
+        
+        .option:hover {
+            background: #e3f2fd;
+            border-color: #2196f3;
+            transform: translateY(-2px);
+        }
+        
+        .option.selected {
+            background: #2196f3;
+            color: white;
+            border-color: #1976d2;
+        }
+        
+        .option.correct {
+            background: #4caf50;
+            color: white;
+            border-color: #388e3c;
+        }
+        
+        .option.incorrect {
+            background: #f44336;
+            color: white;
+            border-color: #d32f2f;
+        }
+        
+        .btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .progress {
+            background: #e9ecef;
+            border-radius: 10px;
+            height: 8px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+        
+        .score {
+            font-size: 1.2em;
+            margin: 20px 0;
+            color: #666;
+        }
+        
+        .result {
+            font-size: 1.5em;
+            margin: 20px 0;
+            padding: 20px;
+            border-radius: 12px;
+        }
+        
+        .result.excellent {
+            background: #e8f5e8;
+            color: #2e7d2e;
+            border: 2px solid #4caf50;
+        }
+        
+        .result.good {
+            background: #e3f2fd;
+            color: #1565c0;
+            border: 2px solid #2196f3;
+        }
+        
+        .result.fair {
+            background: #fff3e0;
+            color: #ef6c00;
+            border: 2px solid #ff9800;
+        }
+        
+        .result.poor {
+            background: #ffebee;
+            color: #c62828;
+            border: 2px solid #f44336;
+        }
+        
+        .start-screen {
+            text-align: center;
+        }
+        
+        .start-screen h2 {
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+        
+        .quiz-info {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: left;
+        }
+        
+        .quiz-info ul {
+            list-style-position: inside;
+            color: #666;
+        }
+        
+        .quiz-info li {
+            margin: 8px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏦 Banking Quiz</h1>
+        
+        <div id="startScreen" class="start-screen">
+            <h2>Test Your Banking Knowledge!</h2>
+            <div class="quiz-info">
+                <ul>
+                    <li>10 multiple choice questions</li>
+                    <li>Banking vocabulary and functional language</li>
+                    <li>Click an option to select your answer</li>
+                    <li>Get instant feedback on each question</li>
+                </ul>
+            </div>
+            <button class="btn" onclick="startQuiz()">Start Quiz</button>
+        </div>
+        
+        <div id="quizScreen" class="quiz-container">
+            <div class="progress">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+            <div class="score" id="scoreDisplay">Question 1 of 10</div>
+            <div class="question" id="question"></div>
+            <div class="options" id="options"></div>
+            <button class="btn" id="nextBtn" onclick="nextQuestion()" style="display: none;">Next Question</button>
+        </div>
+        
+        <div id="resultScreen" class="quiz-container">
+            <h2>Quiz Complete!</h2>
+            <div id="finalResult" class="result"></div>
+            <div id="finalScore" class="score"></div>
+            <button class="btn" onclick="restartQuiz()">Take Quiz Again</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "What do you call the person who works at a bank counter and helps customers with transactions?",
+                options: ["Manager", "Teller", "Guard", "Accountant"],
+                correct: 1
+            },
+            {
+                question: "Which service allows you to put money into your bank account?",
+                options: ["Withdrawal", "Loan", "Deposit", "Transfer"],
+                correct: 2
+            },
+            {
+                question: "What does ATM stand for?",
+                options: ["Automatic Transaction Machine", "Automated Teller Machine", "Advanced Transfer Method", "Account Transfer Machine"],
+                correct: 1
+            },
+            {
+                question: "Complete the question: 'How can I _______ money?'",
+                options: ["deposit", "loan", "withdraw", "interest"],
+                correct: 2
+            },
+            {
+                question: "What is the extra money you earn on your savings account called?",
+                options: ["Credit", "Debt", "Interest", "Currency"],
+                correct: 2
+            },
+            {
+                question: "What do you need to do first before you can use banking services?",
+                options: ["Make a deposit", "Open an account", "Get a loan", "Find an ATM"],
+                correct: 1
+            },
+            {
+                question: "Where do people keep valuable items and important documents at a bank?",
+                options: ["ATM", "Teller window", "Safe", "Check"],
+                correct: 2
+            },
+            {
+                question: "Complete the question: 'Where is the nearest _______?'",
+                options: ["money", "account", "ATM", "interest"],
+                correct: 2
+            },
+            {
+                question: "What do you call money that you owe to the bank or credit card company?",
+                options: ["Savings", "Credit", "Debt", "Currency"],
+                correct: 2
+            },
+            {
+                question: "What is a written order to a bank to pay money from your account?",
+                options: ["Card", "Check", "Loan", "Currency"],
+                correct: 1
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let answered = false;
+
+        function startQuiz() {
+            document.getElementById('startScreen').classList.remove('active');
+            document.getElementById('quizScreen').classList.add('active');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const question = questions[currentQuestion];
+            document.getElementById('question').textContent = question.question;
+            
+            const optionsContainer = document.getElementById('options');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                optionElement.textContent = `${String.fromCharCode(65 + index)}) ${option}`;
+                optionElement.onclick = () => selectOption(index, optionElement);
+                optionsContainer.appendChild(optionElement);
+            });
+
+            document.getElementById('scoreDisplay').textContent = `Question ${currentQuestion + 1} of ${questions.length}`;
+            document.getElementById('nextBtn').style.display = 'none';
+            answered = false;
+            
+            updateProgress();
+        }
+
+        function selectOption(selectedIndex, selectedElement) {
+            if (answered) return;
+            
+            answered = true;
+            const question = questions[currentQuestion];
+            const options = document.querySelectorAll('.option');
+            
+            options.forEach((option, index) => {
+                if (index === question.correct) {
+                    option.classList.add('correct');
+                } else if (index === selectedIndex && selectedIndex !== question.correct) {
+                    option.classList.add('incorrect');
+                }
+                option.style.pointerEvents = 'none';
+            });
+
+            if (selectedIndex === question.correct) {
+                score++;
+            }
+
+            document.getElementById('nextBtn').style.display = 'inline-block';
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion < questions.length) {
+                showQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function showResult() {
+            document.getElementById('quizScreen').classList.remove('active');
+            document.getElementById('resultScreen').classList.add('active');
+            
+            const percentage = (score / questions.length) * 100;
+            const resultElement = document.getElementById('finalResult');
+            const scoreElement = document.getElementById('finalScore');
+            
+            scoreElement.textContent = `You scored ${score} out of ${questions.length} questions correct (${percentage.toFixed(0)}%)`;
+            
+            if (percentage >= 90) {
+                resultElement.textContent = "Excellent! You're a banking expert! 🏆";
+                resultElement.className = "result excellent";
+            } else if (percentage >= 70) {
+                resultElement.textContent = "Good job! You have solid banking knowledge! 👍";
+                resultElement.className = "result good";
+            } else if (percentage >= 50) {
+                resultElement.textContent = "Fair attempt! Keep practicing banking terms! 📚";
+                resultElement.className = "result fair";
+            } else {
+                resultElement.textContent = "Keep studying! Banking vocabulary needs more practice! 💪";
+                resultElement.className = "result poor";
+            }
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            answered = false;
+            document.getElementById('resultScreen').classList.remove('active');
+            document.getElementById('startScreen').classList.add('active');
+        }
+    </script>
+</body>
+</html>
